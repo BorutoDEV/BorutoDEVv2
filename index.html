@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BorutoDEV uncopylocked | Premium</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap');
+        :root {
+            --primary: #6366f1;
+            --primary-glow: rgba(99, 102, 241, 0.5);
+            --bg-dark: #0f172a;
+        }
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-dark);
+            color: #f8fafc;
+            margin: 0;
+            height: 100vh;
+            overflow: hidden;
+        }
+        #particle-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+        .particle {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            opacity: 0.3;
+            filter: blur(1px);
+            animation: fall linear infinite;
+        }
+        @keyframes fall {
+            to { transform: translateY(100vh); }
+        }
+        .glass {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        #login-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-dark);
+            transition: all 0.5s ease;
+        }
+        .premium-card {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .premium-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(99, 102, 241, 0.4);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), 0 0 20px var(--primary-glow);
+        }
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: rgba(99, 102, 241, 0.2);
+            border-radius: 10px;
+        }
+        .user-avatar {
+            background-image: url('https://thumbnails.roblox.com/v1/users/avatar?userIds=3814718003&size=420x420&format=Png&isCircular=false');
+            background-size: cover;
+            background-position: center;
+        }
+        #notification {
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform: translateX(120%);
+        }
+        #notification.show {
+            transform: translateX(0);
+        }
+        input::placeholder {
+            color: rgba(255, 255, 255, 0.3);
+        }
+        .ticker-wrap {
+            width: 100%;
+            overflow: hidden;
+            background: rgba(99, 102, 241, 0.1);
+            border-bottom: 1px solid rgba(99, 102, 241, 0.2);
+            padding: 8px 0;
+        }
+        .ticker {
+            display: inline-block;
+            white-space: nowrap;
+            padding-right: 100%;
+            animation: ticker 30s linear infinite;
+        }
+        @keyframes ticker {
+            0% { transform: translate3d(0, 0, 0); }
+            100% { transform: translate3d(-100%, 0, 0); }
+        }
+        .status-dot {
+            height: 8px;
+            width: 8px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 6px;
+            box-shadow: 0 0 10px currentColor;
+        }
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        .terminal-font {
+            font-family: 'Fira Code', monospace;
+        }
+        .progress-bar {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: var(--primary);
+            box-shadow: 0 0 10px var(--primary-glow);
+            width: 0%;
+            transition: width 1.5s ease-out;
+        }
+    </style>
+</head>
+<body class="flex min-h-screen">
+    <div id="particle-container"></div>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="modal-overlay">
+        <div class="glass p-8 rounded-[2rem] w-full max-w-md border border-white/10 relative">
+            <button onclick="closeModal('settings-modal')" class="absolute top-6 right-6 text-gray-400 hover:text-white">
+                <i class="fas fa-times"></i>
+            </button>
+            <h3 class="text-2xl font-black mb-6 uppercase tracking-tighter">Profile Settings</h3>
+            <div class="space-y-4">
+                <div class="p-4 bg-white/5 rounded-2xl border border-white/5">
+                    <p class="text-[10px] text-gray-500 font-bold uppercase mb-1">Change Password</p>
+                    <input type="password" id="new-password" placeholder="New Password" class="bg-transparent border-none outline-none w-full text-sm text-white">
+                </div>
+                <div class="p-4 bg-white/5 rounded-2xl border border-white/5">
+                    <p class="text-[10px] text-gray-500 font-bold uppercase mb-1">Display Name</p>
+                    <input type="text" id="new-display-name" placeholder="Enter name..." class="bg-transparent border-none outline-none w-full text-sm text-white">
+                </div>
+                <button onclick="saveSettings()" class="w-full bg-indigo-600 py-3 rounded-xl font-bold hover:bg-indigo-500 transition-all">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login / Register Overlay -->
+    <div id="login-overlay">
+        <div class="glass p-10 rounded-[2.5rem] w-full max-w-md border border-white/10 text-center animate-fade-in shadow-2xl">
+            <div class="h-16 w-16 bg-indigo-600 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-lg shadow-indigo-500/40">
+                <i class="fas fa-user-shield text-2xl" id="auth-icon"></i>
+            </div>
+            <h2 class="text-3xl font-black mb-2 uppercase tracking-tighter" id="auth-title">Login System</h2>
+            <p class="text-gray-400 text-sm mb-8 italic">by BorutoDEV</p>
+            <div class="space-y-4">
+                <div class="relative">
+                    <i class="fas fa-user absolute left-5 top-5 text-indigo-400/50"></i>
+                    <input type="text" id="auth-username" placeholder="Username" class="w-full bg-white/5 border border-white/10 rounded-2xl pl-12 pr-6 py-4 focus:outline-none focus:border-indigo-500 transition-all font-semibold">
+                </div>
+                <div class="relative">
+                    <i class="fas fa-envelope absolute left-5 top-5 text-indigo-400/50"></i>
+                    <input type="email" id="auth-email" placeholder="Email Address" class="w-full bg-white/5 border border-white/10 rounded-2xl pl-12 pr-6 py-4 focus:outline-none focus:border-indigo-500 transition-all font-semibold">
+                </div>
+                <div class="relative">
+                    <i class="fas fa-key absolute left-5 top-5 text-indigo-400/50"></i>
+                    <input type="password" id="auth-password" placeholder="Password" class="w-full bg-white/5 border border-white/10 rounded-2xl pl-12 pr-6 py-4 focus:outline-none focus:border-indigo-500 transition-all font-mono tracking-widest">
+                </div>
+            </div>
+            <button onclick="handleAuth()" id="auth-submit-btn" class="w-full mt-8 bg-indigo-600 hover:bg-indigo-500 py-4 rounded-2xl font-black transition-all shadow-lg shadow-indigo-500/20 active:scale-95 uppercase tracking-widest">
+                Unlock System
+            </button>
+            <div class="mt-6">
+                <button onclick="toggleAuthMode()" id="auth-toggle-btn" class="text-xs text-indigo-400 hover:text-white font-bold uppercase tracking-widest transition-colors">
+                    No account? Register
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dashboard-wrapper" class="flex flex-col w-full opacity-0 pointer-events-none transition-opacity duration-700">
+        <div class="ticker-wrap z-50">
+            <div class="ticker text-xs font-bold uppercase tracking-widest text-indigo-300">
+                +++ NEW UPDATE: Premium Resource Library expanded +++ SERVER STATUS: All systems nominal +++ WELCOME TO BORUTODEV UNCOPYLOCKED +++
+            </div>
+        </div>
+        <div class="flex flex-1 overflow-hidden">
+            <!-- Sidebar - SCROLLABLE -->
+            <aside class="w-80 glass border-r border-white/5 hidden lg:flex flex-col shrink-0 relative z-20 overflow-hidden">
+                <!-- Top fixed part (logo) -->
+                <div class="p-8 pb-4">
+                    <div class="flex items-center gap-3">
+                        <div class="h-10 w-10 bg-indigo-600 rounded-xl flex items-center justify-center shadow-lg shadow-indigo-500/40">
+                            <span class="text-xl font-black italic">B</span>
+                        </div>
+                        <h1 class="text-2xl font-extrabold tracking-tighter uppercase">BORUTODEV <span class="text-indigo-500">UNCL</span></h1>
+                    </div>
+                </div>
+
+                <!-- Scrollable middle part -->
+                <div class="flex-1 overflow-y-auto custom-scroll px-8">
+                    <nav class="space-y-3">
+                        <button onclick="scrollToSection('stats')" class="nav-btn w-full flex items-center gap-4 p-4 rounded-2xl bg-indigo-600 text-white font-bold transition-all shadow-lg shadow-indigo-500/20">
+                            <i class="fas fa-th-large"></i> Overview
+                        </button>
+                        <button onclick="scrollToSection('database')" class="nav-btn w-full flex items-center gap-4 p-4 rounded-2xl text-gray-400 hover:bg-white/5 hover:text-white transition-all font-semibold">
+                            <i class="fas fa-database"></i> Resources
+                        </button>
+                        <button onclick="scrollToSection('terminal')" class="nav-btn w-full flex items-center gap-4 p-4 rounded-2xl text-gray-400 hover:bg-white/5 hover:text-white transition-all font-semibold">
+                            <i class="fas fa-terminal"></i> System Log
+                        </button>
+                        <button onclick="scrollToSection('credits')" class="nav-btn w-full flex items-center gap-4 p-4 rounded-2xl text-gray-400 hover:bg-white/5 hover:text-white transition-all font-semibold">
+                            <i class="fas fa-award"></i> Credits
+                        </button>
+                    </nav>
+
+                    <div class="mt-8 bg-black/20 rounded-2xl p-4 border border-white/5">
+                        <p class="text-[10px] text-gray-500 font-black uppercase mb-3 tracking-widest">Recent Activity</p>
+                        <div id="activity-feed" class="space-y-3 text-[11px]">
+                            <div class="flex gap-3 items-center text-gray-300">
+                                <div class="h-1.5 w-1.5 rounded-full bg-indigo-500"></div>
+                                <span>System initialized...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bottom fixed part -->
+                <div class="p-8 pt-4 border-t border-white/5">
+                    <div onclick="openModal('settings-modal')" class="cursor-pointer bg-indigo-500/10 hover:bg-indigo-500/20 rounded-3xl p-5 border border-indigo-500/20 relative group transition-all">
+                        <div class="flex items-center gap-3">
+                            <div class="h-10 w-10 rounded-xl user-avatar border border-indigo-500/30"></div>
+                            <div class="flex-1">
+                                <p class="text-[10px] text-indigo-400 font-bold uppercase tracking-widest">Premium User</p>
+                                <div class="flex items-center gap-2">
+                                    <p class="text-md font-black" id="display-username">Member</p>
+                                    <span id="admin-badge" class="hidden bg-indigo-500 text-[8px] px-1.5 py-0.5 rounded font-black uppercase text-white">Admin</span>
+                                </div>
+                            </div>
+                            <i class="fas fa-cog text-gray-500 group-hover:rotate-90 transition-all"></i>
+                        </div>
+                    </div>
+                    <button onclick="logout()" class="mt-6 flex items-center justify-center gap-3 w-full p-4 text-gray-500 hover:text-red-400 transition-colors font-bold text-sm">
+                        <i class="fas fa-sign-out-alt"></i> Exit System
+                    </button>
+                </div>
+            </aside>
+
+            <!-- Main Content -->
+            <main class="flex-1 flex flex-col min-w-0 relative z-10">
+                <header class="h-24 glass border-b border-white/5 px-10 flex justify-between items-center shrink-0 z-50">
+                    <div>
+                        <h2 class="text-xl font-bold">Dashboard Overview</h2>
+                        <p class="text-xs text-gray-500">Last Session: <span class="text-indigo-400 font-bold" id="current-time">00:00</span></p>
+                    </div>
+                    <div class="flex items-center gap-6">
+                        <div class="text-right hidden sm:block">
+                            <p class="text-[10px] text-gray-500 font-bold uppercase tracking-widest">Global Status</p>
+                            <p class="text-xs font-bold text-green-400"><span class="status-dot bg-green-400"></span> Online</p>
+                        </div>
+                        <div onclick="toggleNotifications()" class="relative h-12 w-12 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center cursor-pointer hover:bg-white/10 transition-all active:scale-90">
+                            <i class="fas fa-bell text-gray-400" id="bell-icon"></i>
+                            <span class="absolute -top-1 -right-1 h-3 w-3 bg-red-500 rounded-full border-2 border-[#0f172a] animate-pulse"></span>
+                        </div>
+                    </div>
+                </header>
+
+                <div id="scroll-container" class="flex-1 overflow-y-auto p-10 space-y-12 custom-scroll scroll-smooth">
+                    <!-- Stats -->
+                    <section id="stats" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="glass p-8 rounded-[2.5rem] premium-card border-l-4 border-l-indigo-500">
+                            <p class="text-gray-400 text-xs font-bold uppercase mb-2">Uncopylocked Files</p>
+                            <h3 class="text-3xl font-black mb-3">20,000+</h3>
+                            <div class="progress-bar"><div class="progress-fill" style="width: 92%;"></div></div>
+                        </div>
+                        <div class="glass p-8 rounded-[2.5rem] premium-card border-l-4 border-l-purple-500">
+                            <p class="text-gray-400 text-xs font-bold uppercase mb-2">System Lead</p>
+                            <h3 class="text-xl font-black italic text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-indigo-400 truncate">SOMJLN</h3>
+                        </div>
+                        <div class="glass p-8 rounded-[2.5rem] premium-card border-l-4 border-l-amber-500">
+                            <p class="text-gray-400 text-xs font-bold uppercase mb-2">Server Latency</p>
+                            <h3 class="text-3xl font-black mb-3">12ms</h3>
+                            <div class="progress-bar"><div class="progress-fill bg-amber-500" style="width: 25%;"></div></div>
+                        </div>
+                    </section>
+
+                    <!-- Search -->
+                    <section class="relative">
+                        <i class="fas fa-search absolute left-6 top-1/2 -translate-y-1/2 text-gray-500"></i>
+                        <input type="text" onkeyup="filterLibrary(this.value)" placeholder="Search resources (boruto, admin, pls donate, rng, tsunami...)" class="w-full bg-white/5 border border-white/10 rounded-2xl pl-14 pr-6 py-5 focus:outline-none focus:border-indigo-500 transition-all font-semibold">
+                    </section>
+
+                    <!-- Quick Actions -->
+                    <section class="flex flex-wrap gap-4">
+                        <button onclick="showToast('Support', 'Support ticket created.', 'fa-headset')" class="px-6 py-3 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl text-xs font-bold uppercase transition-all flex items-center gap-2">
+                            <i class="fas fa-headset text-indigo-400"></i> Support Assistance
+                        </button>
+                        <button onclick="addLog('Initiating database backup...')" class="px-6 py-3 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl text-xs font-bold uppercase transition-all flex items-center gap-2">
+                            <i class="fas fa-save text-purple-400"></i> Create Backup
+                        </button>
+                    </section>
+
+                    <!-- Resources - ALL CARDS FULLY WRITTEN -->
+                    <section id="database" class="space-y-6">
+                        <div class="flex justify-between items-center">
+                            <h3 class="text-xl font-bold uppercase tracking-tighter text-white">Premium Database</h3>
+                            <span class="text-[10px] text-gray-500 font-bold bg-white/5 px-3 py-1 rounded-full border border-white/10 uppercase">Files & Leaks</span>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="library-grid">
+
+                            <div class="resource-item glass p-6 rounded-[2rem] flex items-center justify-between premium-card h-32" data-name="The Admin Panel System">
+                                <div class="flex items-center gap-6">
+                                    <div class="h-16 w-16 bg-gray-800 rounded-2xl flex items-center justify-center text-red-400 text-2xl shrink-0">
+                                        <i class="fas fa-shield-alt"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-lg text-white">The Admin Panel System</h4>
+                                        <p class="text-xs text-gray-500">Admin Tools</p>
+                                    </div>
+                                </div>
+                                <button onclick="download('The Admin Panel System')" class="bg-white text-black h-12 w-12 rounded-xl flex items-center justify-center hover:bg-red-600 hover:text-white transition-all">
+                                    <i class="fas fa-download"></i>
+                                </button>
+                            </div>
+
+                            <div class="resource-item glass p-6 rounded-[2rem] flex items-center justify-between premium-card h-32" data-name="Sols Rng BorutoDEV">
+                                <div class="flex items-center gap-6">
+                                    <div class="h-16 w-16 bg-gray-800 rounded-2xl flex items-center justify-center text-purple-400 text-2xl shrink-0">
+                                        <i class="fas fa-dice"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-lg text-white">Sols Rng BorutoDEV</h4>
+                                        <p class="text-xs text-gray-500">RNG Game</p>
+                                    </div>
+                                </div>
+                                <button onclick="download('Sols Rng BorutoDEV')" class="bg-white text-black h-12 w-12 rounded-xl flex items-center justify-center hover:bg-purple-600 hover:text-white transition-all">
+                                    <i class="fas fa-download"></i>
+                                </button>
+                            </div>
+
+                            <div class="resource-item glass p-6 rounded-[2rem] flex items-center justify-between premium-card h-32" data-name="STEAL A BRAINROT BorutoDEV">
+                                <div class="flex items-center gap-6">
+                                    <div class="h-16 w-16 bg-gray-800 rounded-2xl flex items-center justify-center text-yellow-400 text-2xl shrink-0">
+                                        <i class="fas fa-brain"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-lg text-white">STEAL A BRAINROT BorutoDEV</h4>
+                                        <p class="text-xs text-gray-500">Brainrot Game</p>
+                                    </div>
+                                </div>
+                                <button onclick="download('STEAL A BRAINROT BorutoDEV')" class="bg-white text-black h-12 w-12 rounded-xl flex items-center justify-center hover:bg-yellow-600 hover:text-white transition-all">
+                                    <i class="fas fa-download"></i>
+                                </button>
+                            </div>
+
+                            <div class="resource-item glass p-6 rounded-[2rem] flex items-center justify-between premium-card h-32" data-name="POOP MUTATION SAB PANEL FILE (BORUTODEV)">
+                                <div class="flex items-center gap-6">
+                                    <div class="h-16 w-16 bg-gray-800 rounded-2xl flex items-center justify-center text-amber-400 text-2xl shrink-0">
+                                        <i class="fas fa-poop"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-lg text-white">POOP MUTATION SAB PANEL</h4>
+                                        <p class="text-xs text-gray-500">Panel File</p>
+                                    </div>
+                                </div>
+                                <button onclick="download('POOP MUTATION SAB PANEL FILE (BORUTODEV)')" class="bg-white text-black h-12 w-12 rounded-xl flex items-center justify-center hover:bg-amber-600 hover:text-white transition-all">
+                                    <i class="fas fa-download"></i>
+                                </button>
+                            </div>
+
+                            <div class="resource-item glass p-6 rounded-[2rem] flex items-center justify-between premium-card h-32" data-name="fps sniper">
+                                <div class="flex items-center gap-6">
+                                    <div class="h-16 w-16 bg-gray-800 rounded-2xl flex items-center justify-center text-blue-400 text-2xl shrink-0">
+                                        <i class="fas fa-crosshairs"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-lg text-white">fps sniper</h4>
+                                        <p class="text-xs text-gray-500">Shooting Game</p>
+                                    </div>
+                                </div>
+                                <button onclick="download('fps sniper')" class="bg-white text-black h-12 w-12 rounded-xl flex items-center justify-center hover:bg-blue-600 hover:text-white transition-all">
+                                    <i class="fas fa-download"></i>
+                                </button>
+                            </div>
+
+                            <div class="resource-item glass p-6 rounded-[2rem] flex items-center justify-between premium-card h-32" data-name="Scape Tsunami For brainrots">
+                                <div class="flex items-center gap-6">
+                                    <div class="h-16 w-16 bg-gray-800 rounded-2xl flex items-center justify-center text-teal-400 text-2xl shrink-0">
+                                        <i class="fas fa-water"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-lg text-white">Scape Tsunami For brainrots</h4>
+                                        <p class="text-xs text-gray-500">Tsunami Game</p>
+                                    </div>
+                                </div>
+                                <button onclick="download('Scape Tsunami For brainrots')" class="bg-white text-black h-12 w-12 rounded-xl flex items-center justify-center hover:bg-teal-600 hover:text-white transition-all">
+                                    <i class="fas fa-download"></i>
+                                </button>
+                            </div>
+
+                            <div class="resource-item glass p-6 rounded-[2rem] flex items-center justify-between premium-card h-32" data-name="WORKING DUELS">
+                                <div class="flex items-center gap-6">
+                                    <div class="h-16 w-16 bg-gray-800 rounded-2xl flex items-center justify-center text-rose-400 text-2xl shrink-0">
+                                        <i class="fas fa-swords"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-lg text-white">WORKING DUELS</h4>
+                                        <p class="text-xs text-gray-500">PvP Duels</p>
+                                    </div>
+                                </div>
+                                <button onclick="download('WORKING DUELS')" class="bg-white text-black h-12 w-12 rounded-xl flex items-center justify-center hover:bg-rose-600 hover:text-white transition-all">
+                                    <i class="fas fa-download"></i>
+                                </button>
+                            </div>
+
+                            <div class="resource-item glass p-6 rounded-[2rem] flex items-center justify-between premium-card h-32" data-name="BRUNO MARS PANEL UPD BORUTODEV">
+                                <div class="flex items-center gap-6">
+                                    <div class="h-16 w-16 bg-gray-800 rounded-2xl flex items-center justify-center text-pink-400 text-2xl shrink-0">
+                                        <i class="fas fa-music"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-lg text-white">BRUNO MARS PANEL UPD</h4>
+                                        <p class="text-xs text-gray-500">Panel Update</p>
+                                    </div>
+                                </div>
+                                <button onclick="download('BRUNO MARS PANEL UPD BORUTODEV')" class="bg-white text-black h-12 w-12 rounded-xl flex items-center justify-center hover:bg-pink-600 hover:text-white transition-all">
+                                    <i class="fas fa-download"></i>
+                                </button>
+                            </div>
+
+                            <div class="resource-item glass p-6 rounded-[2rem] flex items-center justify-between premium-card h-32" data-name="[BRUNO MARS] Steal A Brainrot">
+                                <div class="flex items-center gap-6">
+                                    <div class="h-16 w-16 bg-gray-800 rounded-2xl flex items-center justify-center text-pink-400 text-2xl shrink-0">
+                                        <i class="fas fa-brain"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-lg text-white">[BRUNO MARS] Steal A Brainrot</h4>
+                                        <p class="text-xs text-gray-500">Brainrot Game</p>
+                                    </div>
+                                </div>
+                                <button onclick="download('[BRUNO MARS] Steal A Brainrot')" class="bg-white text-black h-12 w-12 rounded-xl flex items-center justify-center hover:bg-pink-600 hover:text-white transition-all">
+                                    <i class="fas fa-download"></i>
+                                </button>
+                            </div>
+
+                            <div class="resource-item glass p-6 rounded-[2rem] flex items-center justify-between premium-card h-32" data-name="Limited Simulator">
+                                <div class="flex items-center gap-6">
+                                    <div class="h-16 w-16 bg-gray-800 rounded-2xl flex items-center justify-center text-cyan-400 text-2xl shrink-0">
+                                        <i class="fas fa-infinity"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-lg text-white">Limited Simulator</h4>
+                                        <p class="text-xs text-gray-500">Simulator Game</p>
+                                    </div>
+                                </div>
+                                <button onclick="download('Limited Simulator')" class="bg-white text-black h-12 w-12 rounded-xl flex items-center justify-center hover:bg-cyan-600 hover:text-white transition-all">
+                                    <i class="fas fa-download"></i>
+                                </button>
+                            </div>
+
+                            <div class="resource-item glass p-6 rounded-[2rem] flex items-center justify-between premium-card h-32" data-name="2player obby">
+                                <div class="flex items-center gap-6">
+                                    <div class="h-16 w-16 bg-gray-800 rounded-2xl flex items-center justify-center text-green-400 text-2xl shrink-0">
+                                        <i class="fas fa-running"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-lg text-white">2player obby</h4>
+                                        <p class="text-xs text-gray-500">Obby Game</p>
+                                    </div>
+                                </div>
+                                <button onclick="download('2player obby')" class="bg-white text-black h-12 w-12 rounded-xl flex items-center justify-center hover:bg-green-600 hover:text-white transition-all">
+                                    <i class="fas fa-download"></i>
+                                </button>
+                            </div>
+
+                            <div class="resource-item glass p-6 rounded-[2rem] flex items-center justify-between premium-card h-32" data-name="ObbyButYourOnABike_System">
+                                <div class="flex items-center gap-6">
+                                    <div class="h-16 w-16 bg-gray-800 rounded-2xl flex items-center justify-center text-orange-400 text-2xl shrink-0">
+                                        <i class="fas fa-bicycle"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-lg text-white">Obby But You're On A Bike</h4>
+                                        <p class="text-xs text-gray-500">Bike Obby</p>
+                                    </div>
+                                </div>
+                                <button onclick="download('ObbyButYourOnABike_System')" class="bg-white text-black h-12 w-12 rounded-xl flex items-center justify-center hover:bg-orange-600 hover:text-white transition-all">
+                                    <i class="fas fa-download"></i>
+                                </button>
+                            </div>
+
+                            <div class="resource-item glass p-6 rounded-[2rem] flex items-center justify-between premium-card h-32" data-name="Hide-Troll-Tower">
+                                <div class="flex items-center gap-6">
+                                    <div class="h-16 w-16 bg-gray-800 rounded-2xl flex items-center justify-center text-purple-400 text-2xl shrink-0">
+                                        <i class="fas fa-chess"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-lg text-white">Hide & Troll Tower</h4>
+                                        <p class="text-xs text-gray-500">Troll Game</p>
+                                    </div>
+                                </div>
+                                <button onclick="download('Hide-Troll-Tower')" class="bg-white text-black h-12 w-12 rounded-xl flex items-center justify-center hover:bg-purple-600 hover:text-white transition-all">
+                                    <i class="fas fa-download"></i>
+                                </button>
+                            </div>
+
+                            <div class="resource-item glass p-6 rounded-[2rem] flex items-center justify-between premium-card h-32" data-name="theforge">
+                                <div class="flex items-center gap-6">
+                                    <div class="h-16 w-16 bg-gray-800 rounded-2xl flex items-center justify-center text-amber-400 text-2xl shrink-0">
+                                        <i class="fas fa-hammer"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-lg text-white">The Forge</h4>
+                                        <p class="text-xs text-gray-500">Forge Game</p>
+                                    </div>
+                                </div>
+                                <button onclick="download('theforge')" class="bg-white text-black h-12 w-12 rounded-xl flex items-center justify-center hover:bg-amber-600 hover:text-white transition-all">
+                                    <i class="fas fa-download"></i>
+                                </button>
+                            </div>
+
+                            <div class="resource-item glass p-6 rounded-[2rem] flex items-center justify-between premium-card h-32" data-name="Youtuber-Tycoon">
+                                <div class="flex items-center gap-6">
+                                    <div class="h-16 w-16 bg-gray-800 rounded-2xl flex items-center justify-center text-red-400 text-2xl shrink-0">
+                                        <i class="fas fa-video"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-lg text-white">Youtuber Tycoon</h4>
+                                        <p class="text-xs text-gray-500">Tycoon Game</p>
+                                    </div>
+                                </div>
+                                <button onclick="download('Youtuber-Tycoon')" class="bg-white text-black h-12 w-12 rounded-xl flex items-center justify-center hover:bg-red-600 hover:text-white transition-all">
+                                    <i class="fas fa-download"></i>
+                                </button>
+                            </div>
+
+                            <div class="resource-item glass p-6 rounded-[2rem] flex items-center justify-between premium-card h-32" data-name="Car_Crash_System">
+                                <div class="flex items-center gap-6">
+                                    <div class="h-16 w-16 bg-gray-800 rounded-2xl flex items-center justify-center text-blue-400 text-2xl shrink-0">
+                                        <i class="fas fa-car-crash"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-lg text-white">Car Crash System</h4>
+                                        <p class="text-xs text-gray-500">Crash Game</p>
+                                    </div>
+                                </div>
+                                <button onclick="download('Car_Crash_System')" class="bg-white text-black h-12 w-12 rounded-xl flex items-center justify-center hover:bg-blue-600 hover:text-white transition-all">
+                                    <i class="fas fa-download"></i>
+                                </button>
+                            </div>
+
+                            <div class="resource-item glass p-6 rounded-[2rem] flex items-center justify-between premium-card h-32" data-name="FpsGameSystemAllDevicesSupport">
+                                <div class="flex items-center gap-6">
+                                    <div class="h-16 w-16 bg-gray-800 rounded-2xl flex items-center justify-center text-cyan-400 text-2xl shrink-0">
+                                        <i class="fas fa-gamepad"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-lg text-white">FPS Game System</h4>
+                                        <p class="text-xs text-gray-500">FPS All Devices</p>
+                                    </div>
+                                </div>
+                                <button onclick="download('FpsGameSystemAllDevicesSupport')" class="bg-white text-black h-12 w-12 rounded-xl flex items-center justify-center hover:bg-cyan-600 hover:text-white transition-all">
+                                    <i class="fas fa-download"></i>
+                                </button>
+                            </div>
+
+                            <div class="resource-item glass p-6 rounded-[2rem] flex items-center justify-between premium-card h-32" data-name="FIRST DONATIONS">
+                                <div class="flex items-center gap-6">
+                                    <div class="h-16 w-16 bg-gray-800 rounded-2xl flex items-center justify-center text-green-400 text-2xl shrink-0">
+                                        <i class="fas fa-donate"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-lg text-white">FIRST DONATIONS</h4>
+                                        <p class="text-xs text-gray-500">Donation System</p>
+                                    </div>
+                                </div>
+                                <button onclick="download('FIRST DONATIONS')" class="bg-white text-black h-12 w-12 rounded-xl flex items-center justify-center hover:bg-green-600 hover:text-white transition-all">
+                                    <i class="fas fa-download"></i>
+                                </button>
+                            </div>
+
+                            <div class="resource-item glass p-6 rounded-[2rem] flex items-center justify-between premium-card h-32" data-name="RIVALS">
+                                <div class="flex items-center gap-6">
+                                    <div class="h-16 w-16 bg-gray-800 rounded-2xl flex items-center justify-center text-indigo-400 text-2xl shrink-0">
+                                        <i class="fas fa-fist-raised"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-lg text-white">RIVALS</h4>
+                                        <p class="text-xs text-gray-500">Rivals Game</p>
+                                    </div>
+                                </div>
+                                <button onclick="download('RIVALS')" class="bg-white text-black h-12 w-12 rounded-xl flex items-center justify-center hover:bg-indigo-600 hover:text-white transition-all">
+                                    <i class="fas fa-download"></i>
+                                </button>
+                            </div>
+
+                            <div class="resource-item glass p-6 rounded-[2rem] flex items-center justify-between premium-card h-32" data-name="RealisticGoreandGunSystem">
+                                <div class="flex items-center gap-6">
+                                    <div class="h-16 w-16 bg-gray-800 rounded-2xl flex items-center justify-center text-red-400 text-2xl shrink-0">
+                                        <i class="fas fa-gun"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-lg text-white">Realistic Gore & Gun System</h4>
+                                        <p class="text-xs text-gray-500">Gun System</p>
+                                    </div>
+                                </div>
+                                <button onclick="download('RealisticGoreandGunSystem')" class="bg-white text-black h-12 w-12 rounded-xl flex items-center justify-center hover:bg-red-600 hover:text-white transition-all">
+                                    <i class="fas fa-download"></i>
+                                </button>
+                            </div>
+
+                            <div class="resource-item glass p-6 rounded-[2rem] flex items-center justify-between premium-card h-32" data-name="[BRUNO MARS]Steal A Braintrot">
+                                <div class="flex items-center gap-6">
+                                    <div class="h-16 w-16 bg-gray-800 rounded-2xl flex items-center justify-center text-pink-400 text-2xl shrink-0">
+                                        <i class="fas fa-brain"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-lg text-white">[BRUNO MARS] Steal A Braintrot</h4>
+                                        <p class="text-xs text-gray-500">Brainrot Game</p>
+                                    </div>
+                                </div>
+                                <button onclick="download('[BRUNO MARS]Steal A Braintrot')" class="bg-white text-black h-12 w-12 rounded-xl flex items-center justify-center hover:bg-pink-600 hover:text-white transition-all">
+                                    <i class="fas fa-download"></i>
+                                </button>
+                            </div>
+
+                            <div class="resource-item glass p-6 rounded-[2rem] flex items-center justify-between premium-card h-32" data-name="RNG Rolling System">
+                                <div class="flex items-center gap-6">
+                                    <div class="h-16 w-16 bg-gray-800 rounded-2xl flex items-center justify-center text-purple-400 text-2xl shrink-0">
+                                        <i class="fas fa-dice-d6"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-lg text-white">RNG Rolling System</h4>
+                                        <p class="text-xs text-gray-500">RNG Mechanics</p>
+                                    </div>
+                                </div>
+                                <button onclick="download('RNG Rolling System')" class="bg-white text-black h-12 w-12 rounded-xl flex items-center justify-center hover:bg-purple-600 hover:text-white transition-all">
+                                    <i class="fas fa-download"></i>
+                                </button>
+                            </div>
+
+                            <div class="resource-item glass p-6 rounded-[2rem] flex items-center justify-between premium-card h-32" data-name="AURA RNG">
+                                <div class="flex items-center gap-6">
+                                    <div class="h-16 w-16 bg-gray-800 rounded-2xl flex items-center justify-center text-violet-400 text-2xl shrink-0">
+                                        <i class="fas fa-gem"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-lg text-white">AURA RNG</h4>
+                                        <p class="text-xs text-gray-500">Aura RNG Game</p>
+                                    </div>
+                                </div>
+                                <button onclick="download('AURA RNG')" class="bg-white text-black h-12 w-12 rounded-xl flex items-center justify-center hover:bg-violet-600 hover:text-white transition-all">
+                                    <i class="fas fa-download"></i>
+                                </button>
+                            </div>
+
+                            <div class="resource-item glass p-6 rounded-[2rem] flex items-center justify-between premium-card h-32" data-name="Get A Brain RNG">
+                                <div class="flex items-center gap-6">
+                                    <div class="h-16 w-16 bg-gray-800 rounded-2xl flex items-center justify-center text-yellow-400 text-2xl shrink-0">
+                                        <i class="fas fa-brain"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-lg text-white">Get A Brain RNG</h4>
+                                        <p class="text-xs text-gray-500">Brain RNG Game</p>
+                                    </div>
+                                </div>
+                                <button onclick="download('Get A Brain RNG')" class="bg-white text-black h-12 w-12 rounded-xl flex items-center justify-center hover:bg-yellow-600 hover:text-white transition-all">
+                                    <i class="fas fa-download"></i>
+                                </button>
+                            </div>
+
+                            <div class="resource-item glass p-6 rounded-[2rem] flex items-center justify-between premium-card h-32" data-name="send money system">
+                                <div class="flex items-center gap-6">
+                                    <div class="h-16 w-16 bg-gray-800 rounded-2xl flex items-center justify-center text-green-400 text-2xl shrink-0">
+                                        <i class="fas fa-money-bill-wave"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-lg text-white">Send Money System</h4>
+                                        <p class="text-xs text-gray-500">Money Transfer</p>
+                                    </div>
+                                </div>
+                                <button onclick="download('send money system')" class="bg-white text-black h-12 w-12 rounded-xl flex items-center justify-center hover:bg-green-600 hover:text-white transition-all">
+                                    <i class="fas fa-download"></i>
+                                </button>
+                            </div>
+
+                            <div class="resource-item glass p-6 rounded-[2rem] flex items-center justify-between premium-card h-32" data-name="advancedmovementsystem">
+                                <div class="flex items-center gap-6">
+                                    <div class="h-16 w-16 bg-gray-800 rounded-2xl flex items-center justify-center text-cyan-400 text-2xl shrink-0">
+                                        <i class="fas fa-running"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-lg text-white">Advanced Movement System</h4>
+                                        <p class="text-xs text-gray-500">Movement Mechanics</p>
+                                    </div>
+                                </div>
+                                <button onclick="download('advancedmovementsystem')" class="bg-white text-black h-12 w-12 rounded-xl flex items-center justify-center hover:bg-cyan-600 hover:text-white transition-all">
+                                    <i class="fas fa-download"></i>
+                                </button>
+                            </div>
+
+                            <div class="resource-item glass p-6 rounded-[2rem] flex items-center justify-between premium-card h-32" data-name="Escape The Tsunami template">
+                                <div class="flex items-center gap-6">
+                                    <div class="h-16 w-16 bg-gray-800 rounded-2xl flex items-center justify-center text-teal-400 text-2xl shrink-0">
+                                        <i class="fas fa-water"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-lg text-white">Escape The Tsunami Template</h4>
+                                        <p class="text-xs text-gray-500">Tsunami Template</p>
+                                    </div>
+                                </div>
+                                <button onclick="download('Escape The Tsunami template')" class="bg-white text-black h-12 w-12 rounded-xl flex items-center justify-center hover:bg-teal-600 hover:text-white transition-all">
+                                    <i class="fas fa-download"></i>
+                                </button>
+                            </div>
+
+                            <div class="resource-item glass p-6 rounded-[2rem] flex items-center justify-between premium-card h-32" data-name="Nicos Nextbots">
+                                <div class="flex items-center gap-6">
+                                    <div class="h-16 w-16 bg-gray-800 rounded-2xl flex items-center justify-center text-orange-400 text-2xl shrink-0">
+                                        <i class="fas fa-robot"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-lg text-white">Nicos Nextbots</h4>
+                                        <p class="text-xs text-gray-500">Nextbots Game</p>
+                                    </div>
+                                </div>
+                                <button onclick="download('Nicos Nextbots')" class="bg-white text-black h-12 w-12 rounded-xl flex items-center justify-center hover:bg-orange-600 hover:text-white transition-all">
+                                    <i class="fas fa-download"></i>
+                                </button>
+                            </div>
+
+                            <div class="resource-item glass p-6 rounded-[2rem] flex items-center justify-between premium-card h-32" data-name="Escape Tsunami For Brainrots!">
+                                <div class="flex items-center gap-6">
+                                    <div class="h-16 w-16 bg-gray-800 rounded-2xl flex items-center justify-center text-teal-400 text-2xl shrink-0">
+                                        <i class="fas fa-water"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-lg text-white">Escape Tsunami For Brainrots!</h4>
+                                        <p class="text-xs text-gray-500">Tsunami Brainrot</p>
+                                    </div>
+                                </div>
+                                <button onclick="download('Escape Tsunami For Brainrots!')" class="bg-white text-black h-12 w-12 rounded-xl flex items-center justify-center hover:bg-teal-600 hover:text-white transition-all">
+                                    <i class="fas fa-download"></i>
+                                </button>
+                            </div>
+
+                            <div class="resource-item glass p-6 rounded-[2rem] flex items-center justify-between premium-card h-32" data-name="Best Pls Donate File 1 To 1">
+                                <div class="flex items-center gap-6">
+                                    <div class="h-16 w-16 bg-gray-800 rounded-2xl flex items-center justify-center text-green-400 text-2xl shrink-0">
+                                        <i class="fas fa-donate"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-lg text-white">Best Pls Donate File</h4>
+                                        <p class="text-xs text-gray-500">Pls Donate</p>
+                                    </div>
+                                </div>
+                                <button onclick="download('Best Pls Donate File 1 To 1')" class="bg-white text-black h-12 w-12 rounded-xl flex items-center justify-center hover:bg-green-600 hover:text-white transition-all">
+                                    <i class="fas fa-download"></i>
+                                </button>
+                            </div>
+
+                            <div class="resource-item glass p-6 rounded-[2rem] flex items-center justify-between premium-card h-32" data-name="NPC Awareness System">
+                                <div class="flex items-center gap-6">
+                                    <div class="h-16 w-16 bg-gray-800 rounded-2xl flex items-center justify-center text-indigo-400 text-2xl shrink-0">
+                                        <i class="fas fa-users"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-lg text-white">NPC Awareness System</h4>
+                                        <p class="text-xs text-gray-500">NPC AI</p>
+                                    </div>
+                                </div>
+                                <button onclick="download('NPC Awareness System')" class="bg-white text-black h-12 w-12 rounded-xl flex items-center justify-center hover:bg-indigo-600 hover:text-white transition-all">
+                                    <i class="fas fa-download"></i>
+                                </button>
+                            </div>
+
+                            <div class="resource-item glass p-6 rounded-[2rem] flex items-center justify-between premium-card h-32" data-name="Gag Christmas Upd">
+                                <div class="flex items-center gap-6">
+                                    <div class="h-16 w-16 bg-gray-800 rounded-2xl flex items-center justify-center text-red-400 text-2xl shrink-0">
+                                        <i class="fas fa-gift"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-lg text-white">Gag Christmas Upd</h4>
+                                        <p class="text-xs text-gray-500">Christmas Update</p>
+                                    </div>
+                                </div>
+                                <button onclick="download('Gag Christmas Upd')" class="bg-white text-black h-12 w-12 rounded-xl flex items-center justify-center hover:bg-red-600 hover:text-white transition-all">
+                                    <i class="fas fa-download"></i>
+                                </button>
+                            </div>
+
+                            <div class="resource-item glass p-6 rounded-[2rem] flex items-center justify-between premium-card h-32" data-name="Uncopylocked-Bee-Swarm-Test-Realm">
+                                <div class="flex items-center gap-6">
+                                    <div class="h-16 w-16 bg-gray-800 rounded-2xl flex items-center justify-center text-yellow-400 text-2xl shrink-0">
+                                        <i class="fas fa-bee"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-lg text-white">Bee Swarm Test Realm</h4>
+                                        <p class="text-xs text-gray-500">Bee Swarm</p>
+                                    </div>
+                                </div>
+                                <button onclick="download('Uncopylocked-Bee-Swarm-Test-Realm')" class="bg-white text-black h-12 w-12 rounded-xl flex items-center justify-center hover:bg-yellow-600 hover:text-white transition-all">
+                                    <i class="fas fa-download"></i>
+                                </button>
+                            </div>
+
+                            <div class="resource-item glass p-6 rounded-[2rem] flex items-center justify-between premium-card h-32" data-name="A Naruto Game ( Fully Scripted! )">
+                                <div class="flex items-center gap-6">
+                                    <div class="h-16 w-16 bg-gray-800 rounded-2xl flex items-center justify-center text-orange-400 text-2xl shrink-0">
+                                        <i class="fas fa-dragon"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-lg text-white">A Naruto Game</h4>
+                                        <p class="text-xs text-gray-500">Fully Scripted Naruto</p>
+                                    </div>
+                                </div>
+                                <button onclick="download('A Naruto Game ( Fully Scripted! )')" class="bg-white text-black h-12 w-12 rounded-xl flex items-center justify-center hover:bg-orange-600 hover:text-white transition-all">
+                                    <i class="fas fa-download"></i>
+                                </button>
+                            </div>
+
+                            <div class="resource-item glass p-6 rounded-[2rem] flex items-center justify-between premium-card h-32" data-name="Escape The Tsunami TEMPLATE V2">
+                                <div class="flex items-center gap-6">
+                                    <div class="h-16 w-16 bg-gray-800 rounded-2xl flex items-center justify-center text-teal-400 text-2xl shrink-0">
+                                        <i class="fas fa-water"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-lg text-white">Escape The Tsunami TEMPLATE V2</h4>
+                                        <p class="text-xs text-gray-500">Tsunami Template</p>
+                                    </div>
+                                </div>
+                                <button onclick="download('Escape The Tsunami TEMPLATE V2')" class="bg-white text-black h-12 w-12 rounded-xl flex items-center justify-center hover:bg-teal-600 hover:text-white transition-all">
+                                    <i class="fas fa-download"></i>
+                                </button>
+                            </div>
+
+                            <div class="resource-item glass p-6 rounded-[2rem] flex items-center justify-between premium-card h-32" data-name="Escape Tsunami For Cars by BorutoDEV">
+                                <div class="flex items-center gap-6">
+                                    <div class="h-16 w-16 bg-gray-800 rounded-2xl flex items-center justify-center text-teal-400 text-2xl shrink-0">
+                                        <i class="fas fa-car"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-lg text-white">Escape Tsunami For Cars</h4>
+                                        <p class="text-xs text-gray-500">Tsunami Cars</p>
+                                    </div>
+                                </div>
+                                <button onclick="download('Escape Tsunami For Cars by BorutoDEV')" class="bg-white text-black h-12 w-12 rounded-xl flex items-center justify-center hover:bg-teal-600 hover:text-white transition-all">
+                                    <i class="fas fa-download"></i>
+                                </button>
+                            </div>
+
+                            <div class="resource-item glass p-6 rounded-[2rem] flex items-center justify-between premium-card h-32" data-name="real pls donate fully scripted">
+                                <div class="flex items-center gap-6">
+                                    <div class="h-16 w-16 bg-gray-800 rounded-2xl flex items-center justify-center text-green-400 text-2xl shrink-0">
+                                        <i class="fas fa-donate"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-lg text-white">Real Pls Donate Fully Scripted</h4>
+                                        <p class="text-xs text-gray-500">Pls Donate</p>
+                                    </div>
+                                </div>
+                                <button onclick="download('real pls donate fully scripted')" class="bg-white text-black h-12 w-12 rounded-xl flex items-center justify-center hover:bg-green-600 hover:text-white transition-all">
+                                    <i class="fas fa-download"></i>
+                                </button>
+                            </div>
+
+                        </div>
+                    </section>
+
+                    <!-- Terminal -->
+                    <section id="terminal" class="space-y-6">
+                        <h3 class="text-xl font-bold uppercase tracking-tighter text-white">Command Center</h3>
+                        <div class="glass p-6 rounded-[2rem] border border-white/5 bg-black/40 terminal-font text-xs text-green-400/80 min-h-[180px]">
+                            <div id="terminal-content" class="space-y-1">
+                                <div><span class="text-white opacity-50">[0.00s]</span> Booting BorutoDEV Security Layer...</div>
+                                <div><span class="text-white opacity-50">[0.12s]</span> Modules: OK, Network: OK, Premium: ACTIVE.</div>
+                            </div>
+                            <div class="mt-4 flex items-center">
+                                <span class="mr-2 text-indigo-400 font-bold">root@borutodev:~$</span>
+                                <input type="text" id="terminal-input" class="bg-transparent border-none outline-none text-white w-full" placeholder="Type help...">
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Credits -->
+                    <section id="credits" class="space-y-6 pb-20">
+                        <h3 class="text-xl font-bold uppercase tracking-tighter text-white">System Credits</h3>
+                        <div class="glass p-10 rounded-[2.5rem] border border-indigo-500/20 relative overflow-hidden group">
+                            <div class="absolute -right-20 -top-20 h-64 w-64 bg-indigo-600/10 rounded-full blur-3xl group-hover:bg-indigo-600/20 transition-all"></div>
+                            <div class="relative z-10 flex flex-col md:flex-row items-center gap-8 text-center md:text-left">
+                                <div class="h-24 w-24 rounded-3xl user-avatar border-2 border-indigo-500 shadow-xl shadow-indigo-500/20"></div>
+                                <div>
+                                    <p class="text-indigo-400 font-black uppercase tracking-[0.2em] text-xs mb-2">Lead Developer & Founder</p>
+                                    <h4 class="text-4xl font-black mb-4 text-white">SOMJLN - BorutoDEV</h4>
+                                    <div class="flex flex-wrap gap-4 justify-center md:justify-start">
+                                        <a href="https://discord.gg/FHA2KHQ9" target="_blank" class="flex items-center gap-3 bg-[#5865F2] hover:bg-[#4752C4] px-6 py-3 rounded-xl font-bold transition-all transform hover:scale-105 text-white">
+                                            <i class="fab fa-discord"></i> Join Discord
+                                        </a>
+                                        <div class="flex items-center gap-3 bg-white/5 px-6 py-3 rounded-xl font-bold border border-white/10 text-white">
+                                            <i class="fas fa-code text-indigo-400"></i> BorutoDEV Network
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="notification" class="fixed top-8 right-8 z-[2000] glass px-6 py-4 rounded-2xl shadow-2xl flex items-center gap-4 border-l-4 border-indigo-500">
+        <div id="notifIcon" class="text-indigo-400 text-2xl"></div>
+        <div>
+            <p id="notifTitle" class="font-bold text-sm text-white"></p>
+            <p id="notifMsg" class="text-xs text-gray-400"></p>
+        </div>
+    </div>
+
+    <script>
+        // ────────────────────────────────────────────────
+        // DATA PERSISTENCE
+        // ────────────────────────────────────────────────
+        const STORAGE_KEY = 'borutodev_user';
+        const USERS_KEY = 'borutodev_users';
+
+        window.addEventListener('load', () => {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                try {
+                    const user = JSON.parse(saved);
+                    loginSuccessful(user);
+                } catch (e) {
+                    localStorage.removeItem(STORAGE_KEY);
+                }
+            }
+            updateTime();
+        });
+
+        let currentMode = 'login';
+
+        // Particles
+        const container = document.getElementById('particle-container');
+        function createParticle() {
+            const p = document.createElement('div');
+            p.className = 'particle';
+            const size = Math.random() * 2 + 1;
+            p.style.width = size + 'px'; p.style.height = size + 'px';
+            p.style.left = Math.random() * 100 + 'vw'; p.style.top = '-10px';
+            const duration = Math.random() * 3 + 4;
+            p.style.animationDuration = duration + 's';
+            container.appendChild(p);
+            setTimeout(() => p.remove(), duration * 1000);
+        }
+        setInterval(createParticle, 150);
+
+        // Clock
+        function updateTime() {
+            const now = new Date();
+            document.getElementById('current-time').innerText = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }
+        setInterval(updateTime, 1000);
+
+        // Modals
+        function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+        // Save settings
+        function saveSettings() {
+            const newName = document.getElementById('new-display-name').value.trim();
+            const newPass = document.getElementById('new-password').value.trim();
+
+            let user = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+            let changed = false;
+
+            if (newName && newName !== user.displayName) {
+                user.displayName = newName;
+                document.getElementById('display-username').innerText = newName;
+                changed = true;
+            }
+            if (newPass) {
+                user.password = newPass;
+                changed = true;
+            }
+
+            if (changed) {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(user));
+                showToast("Success", "Settings saved!", "fa-check-circle");
+                addLog("Settings updated.");
+            } else {
+                showToast("Info", "No changes to save.", "fa-info-circle");
+            }
+
+            document.getElementById('new-display-name').value = '';
+            document.getElementById('new-password').value = '';
+            closeModal('settings-modal');
+        }
+
+        // Auth toggle
+        function toggleAuthMode() {
+            const title = document.getElementById('auth-title');
+            const toggleBtn = document.getElementById('auth-toggle-btn');
+            const submitBtn = document.getElementById('auth-submit-btn');
+            const icon = document.getElementById('auth-icon');
+
+            currentMode = currentMode === 'login' ? 'register' : 'login';
+
+            if (currentMode === 'register') {
+                title.innerText = "Registration";
+                toggleBtn.innerText = "Already have an account? Login";
+                submitBtn.innerText = "Create Account";
+                icon.className = "fas fa-user-plus text-2xl";
+            } else {
+                title.innerText = "Login System";
+                toggleBtn.innerText = "No account? Register";
+                submitBtn.innerText = "Unlock System";
+                icon.className = "fas fa-user-shield text-2xl";
+            }
+        }
+
+        // Handle auth
+        function handleAuth() {
+            const username = document.getElementById('auth-username').value.trim();
+            const email = document.getElementById('auth-email').value.trim();
+            const password = document.getElementById('auth-password').value.trim();
+
+            if (!username || !email || !password) {
+                showToast("Error", "All fields required.", "fa-exclamation-triangle");
+                return;
+            }
+
+            let users = JSON.parse(localStorage.getItem(USERS_KEY) || '[]');
+
+            if (currentMode === 'register') {
+                if (users.some(u => u.username === username)) {
+                    showToast("Error", "Username already taken.", "fa-exclamation-triangle");
+                    return;
+                }
+                const newUser = { username, email, password, role: "member", displayName: username };
+                users.push(newUser);
+                localStorage.setItem(USERS_KEY, JSON.stringify(users));
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(newUser));
+                showToast("Success", "Account created! Logging in...", "fa-check-circle");
+                loginSuccessful(newUser);
+            } else {
+                const user = users.find(u => u.username === username && u.email === email && u.password === password);
+                if (user) {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(user));
+                    loginSuccessful(user);
+                } else {
+                    showToast("Access Denied", "Wrong credentials.", "fa-times-circle");
+                }
+            }
+        }
+
+        function loginSuccessful(user) {
+            showToast("Welcome", `Logged in as ${user.username}`, "fa-unlock-alt");
+            document.getElementById('display-username').innerText = user.displayName || user.username;
+            if (user.role === 'admin') document.getElementById('admin-badge').classList.remove('hidden');
+
+            document.getElementById('login-overlay').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('login-overlay').style.display = 'none';
+                document.getElementById('dashboard-wrapper').style.opacity = '1';
+                document.getElementById('dashboard-wrapper').style.pointerEvents = 'auto';
+                addLog(`User ${user.username} connected.`);
+            }, 500);
+        }
+
+        function logout() {
+            localStorage.removeItem(STORAGE_KEY);
+            showToast("Logout", "Signed out.", "fa-sign-out-alt");
+            setTimeout(() => location.reload(), 800);
+        }
+
+        // Toast
+        function showToast(title, msg, icon) {
+            const toast = document.getElementById('notification');
+            document.getElementById('notifTitle').innerText = title;
+            document.getElementById('notifMsg').innerText = msg;
+            document.getElementById('notifIcon').innerHTML = `<i class="fas ${icon}"></i>`;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        // Search
+        function filterLibrary(query) {
+            const items = document.querySelectorAll('.resource-item');
+            query = query.trim().toLowerCase();
+
+            if (!query) {
+                items.forEach(item => item.style.display = 'flex');
+                return;
+            }
+
+            const keywords = query.split(/\s+/).filter(k => k.length > 0);
+
+            items.forEach(item => {
+                const name = item.getAttribute('data-name')?.toLowerCase() || '';
+                const matches = keywords.some(kw => name.includes(kw));
+                item.style.display = matches ? 'flex' : 'none';
+            });
+        }
+
+        // Download function
+        function download(itemName) {
+            const fileMap = {
+                "The Admin Panel System": { url: "https://files.catbox.moe/z8qosw.rbxl", name: "The Admin Panel System.rbxl" },
+                "Sols Rng BorutoDEV": { url: "https://files.catbox.moe/9ua12t.rbxl", name: "Sols Rng BorutoDEV.rbxl" },
+                "STEAL A BRAINROT BorutoDEV": { url: "https://files.catbox.moe/muk67t.rbxl", name: "STEAL A BRAINROT BorutoDEV.rbxl" },
+                "POOP MUTATION SAB PANEL FILE (BORUTODEV)": { url: "https://files.catbox.moe/spvfax.rbxl", name: "POOP MUTATION SAB PANEL FILE (BORUTODEV).rbxl" },
+                "fps sniper": { url: "https://files.catbox.moe/6xh0mc.rbxl", name: "fps sniper.rbxl" },
+                "Scape Tsunami For brainrots": { url: "https://files.catbox.moe/bu6mt8.rbxl", name: "Scape Tsunami For brainrots.rbxl" },
+                "WORKING DUELS": { url: "https://files.catbox.moe/kggj8d.rbxl", name: "WORKING DUELS.rbxl" },
+                "BRUNO MARS PANEL UPD BORUTODEV": { url: "https://files.catbox.moe/ibukxt.rbxl", name: "BRUNO MARS PANEL UPD BORUTODEV.rbxl" },
+                "[BRUNO MARS] Steal A Brainrot": { url: "https://files.catbox.moe/yown7i.rbxl", name: "[BRUNO MARS] Steal A Brainrot.rbxl" },
+                "Limited Simulator": { url: "https://files.catbox.moe/14j1cx.rbxl", name: "Limited Simulator.rbxl" },
+                "2player obby": { url: "https://files.catbox.moe/w0wa5h.rbxl", name: "2player obby.rbxl" },
+                "ObbyButYourOnABike_System": { url: "https://files.catbox.moe/im9pcu.rbxl", name: "ObbyButYourOnABike_System.rbxl" },
+                "Hide-Troll-Tower": { url: "https://files.catbox.moe/vxpn51.rbxl", name: "Hide-Troll-Tower.rbxl" },
+                "theforge": { url: "https://files.catbox.moe/mbp1sl.rbxl", name: "theforge.rbxl" },
+                "Youtuber-Tycoon": { url: "https://files.catbox.moe/rosgwo.rbxl", name: "Youtuber-Tycoon.rbxl" },
+                "Car_Crash_System": { url: "https://files.catbox.moe/tujxgt.rbxl", name: "Car_Crash_System.rbxl" },
+                "FpsGameSystemAllDevicesSupport": { url: "https://files.catbox.moe/a34brd.rbxl", name: "FpsGameSystemAllDevicesSupport.rbxl" },
+                "FIRST DONATIONS": { url: "https://files.catbox.moe/fah0sf.rbxl", name: "FIRST DONATIONS.rbxl" },
+                "RIVALS": { url: "https://files.catbox.moe/w83hnd.rbxl", name: "RIVALS.rbxl" },
+                "RealisticGoreandGunSystem": { url: "https://files.catbox.moe/2y54qu.rbxl", name: "RealisticGoreandGunSystem.rbxl" },
+                "[BRUNO MARS]Steal A Braintrot": { url: "https://files.catbox.moe/6oid9c.rbxl", name: "[BRUNO MARS]Steal A Braintrot.rbxl" },
+                "RNG Rolling System": { url: "https://files.catbox.moe/be5ady.rbxl", name: "RNG Rolling System.rbxl" },
+                "AURA RNG": { url: "https://files.catbox.moe/vii0ua.rbxl", name: "AURA RNG.rbxl" },
+                "Get A Brain RNG": { url: "https://files.catbox.moe/y2iy5a.rbxl", name: "Get A Brain RNG.rbxl" },
+                "send money system": { url: "https://files.catbox.moe/adzq8q.rbxl", name: "send money system.rbxl" },
+                "advancedmovementsystem": { url: "https://files.catbox.moe/h0zpr8.rbxl", name: "advancedmovementsystem.rbxl" },
+                "Escape The Tsunami template": { url: "https://files.catbox.moe/rezesw.rbxl", name: "Escape The Tsunami template.rbxl" },
+                "Nicos Nextbots": { url: "https://files.catbox.moe/d589us.rbxl", name: "Nicos Nextbots.rbxl" },
+                "Escape Tsunami For Brainrots!": { url: "https://files.catbox.moe/72rh86.rbxl", name: "Escape Tsunami For Brainrots!.rbxl" },
+                "Best Pls Donate File 1 To 1": { url: "https://files.catbox.moe/xesdkt.rbxl", name: "Best Pls Donate File 1 To 1.rbxl" },
+                "NPC Awareness System": { url: "https://files.catbox.moe/4kaly3.rbxl", name: "NPC Awareness System.rbxl" },
+                "Gag Christmas Upd": { url: "https://files.catbox.moe/5u70g0.rbxl", name: "Gag Christmas Upd.rbxl" },
+                "Uncopylocked-Bee-Swarm-Test-Realm": { url: "https://files.catbox.moe/20fqk3.rbxl", name: "Uncopylocked-Bee-Swarm-Test-Realm.rbxl" },
+                "A Naruto Game ( Fully Scripted! )": { url: "https://files.catbox.moe/b3hbm2.rbxl", name: "A Naruto Game ( Fully Scripted! ).rbxl" },
+                "Escape The Tsunami TEMPLATE V2": { url: "https://files.catbox.moe/rezesw.rbxl", name: "Escape The Tsunami TEMPLATE V2.rbxl" },
+                "Escape Tsunami For Cars by BorutoDEV": { url: "https://files.catbox.moe/72rh86.rbxl", name: "Escape Tsunami For Cars by BorutoDEV.rbxl" },
+                "real pls donate fully scripted": { url: "https://files.catbox.moe/qyz69m.rbxl", name: "real pls donate fully scripted.rbxl" }
+            };
+
+            const file = fileMap[itemName];
+
+            if (file && file.url) {
+                showToast("Download", `Starting ${file.name}...`, "fa-cloud-download-alt");
+                addLog(`Download started: ${file.name}`);
+
+                const link = document.createElement("a");
+                link.href = file.url;
+                link.download = file.name;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            } else {
+                showToast("Error", `No download link for "${itemName}"`, "fa-exclamation-triangle");
+                addLog(`Download failed: ${itemName} (no link found)`);
+            }
+        }
+
+        // Terminal
+        const terminalInput = document.getElementById('terminal-input');
+        const terminalContent = document.getElementById('terminal-content');
+
+        terminalInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                const cmd = terminalInput.value.trim();
+                if (cmd) {
+                    addLog(`> ${cmd}`, true);
+                    processCommand(cmd.toLowerCase());
+                }
+                terminalInput.value = '';
+            }
+        });
+
+        function addLog(msg, isUser = false) {
+            const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            const div = document.createElement('div');
+            div.innerHTML = `<span class="text-white opacity-50">[${time}]</span> ${isUser ? '' : 'SYSTEM: '}${msg}`;
+            terminalContent.appendChild(div);
+            terminalContent.parentElement.scrollTop = terminalContent.parentElement.scrollHeight;
+
+            if (!isUser) {
+                const feed = document.getElementById('activity-feed');
+                const activity = document.createElement('div');
+                activity.className = "flex gap-3 items-center text-gray-300 animate-fade-in";
+                activity.innerHTML = `<div class="h-1.5 w-1.5 rounded-full bg-indigo-500"></div><span>${msg.substring(0, 25)}...</span>`;
+                feed.prepend(activity);
+                if (feed.children.length > 5) feed.lastChild.remove();
+            }
+        }
+
+        function processCommand(cmd) {
+            const cmds = {
+                'help': "Commands: help, status, clear, ping",
+                'status': "System: Optimal | DB: Connected | Cloud: Active",
+                'ping': "Ping! 12ms",
+                'clear': "CLEAR"
+            };
+            if (cmds[cmd]) {
+                if (cmd === 'clear') terminalContent.innerHTML = '';
+                else addLog(cmds[cmd]);
+            } else {
+                addLog(`Unknown command: ${cmd}`);
+            }
+        }
+
+        function scrollToSection(id) {
+            document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+            document.querySelectorAll('.nav-btn').forEach(b => {
+                b.classList.remove('bg-indigo-600', 'text-white');
+                b.classList.add('text-gray-400');
+                if (b.innerText.toLowerCase().includes(id.substring(0, 3))) {
+                    b.classList.add('bg-indigo-600', 'text-white');
+                }
+            });
+        }
+
+        function toggleNotifications() {
+            showToast("Notifications", "No new messages.", "fa-bell");
+            addLog("Checked notifications.");
+        }
+    </script>
+</body>
+</html>
